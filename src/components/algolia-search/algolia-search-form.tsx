@@ -13,15 +13,16 @@ import {
   useInstantSearch,
   InstantSearch,
   Configure,
+  historyRouter,
+  type RouterProps,
+  type UiState,
+  type IndexUiState,
+  type Hit as HitType,
+  type SendEventForHits,
 } from "react-instantsearch"
-import {history} from "instantsearch.js/es/lib/routers"
-import type {RouterProps} from "instantsearch.js/es/middlewares"
-import type {UiState} from "instantsearch.js"
 import {H2} from "@components/elements/headers"
 import {HTMLAttributes, useEffect, useId, useLayoutEffect, useMemo, useRef, useState} from "react"
 import Button from "@components/elements/button"
-import {Hit as HitType} from "instantsearch.js"
-import {IndexUiState} from "instantsearch.js/es/types/ui-state"
 import {
   ArrowLongLeftIcon,
   ArrowLongRightIcon,
@@ -33,7 +34,6 @@ import DefaultHit, {AlgoliaHit} from "@components/algolia-search/hits/default"
 import {CheckIcon} from "@heroicons/react/20/solid"
 import {useBoolean, useLocalStorage} from "usehooks-ts"
 import cn from "@lib/utils/className"
-import type {SendEventForHits} from "instantsearch.js/es/lib/utils"
 import SelectList, {SelectOption} from "@components/elements/inputs/select-list"
 
 type Props = {
@@ -127,7 +127,7 @@ const AlgoliaInstantSearch = ({appId, searchIndex, searchApiKey, analytics = fal
   // router.
   const routing = useMemo<RouterProps<UiState, RouteState>>(
     () => ({
-      router: history({cleanUrlOnDispose: false}),
+      router: historyRouter({cleanUrlOnDispose: false}),
       stateMapping: {
         stateToRoute(uiState) {
           const indexUiState = uiState[searchIndex] || {}
@@ -208,7 +208,7 @@ const Form = ({searchIndex}: {searchIndex: string}) => {
   })
 
   const {
-    start: pubYearValues,
+    currentRefinement: pubYearValues,
     range: pubYearRangeBounds,
     refine: refindPubYear,
     canRefine: canRefinePubYear,
@@ -216,10 +216,7 @@ const Form = ({searchIndex}: {searchIndex: string}) => {
   const {min: minYear, max: maxYear} = pubYearRangeBounds
 
   // Read the chosen years straight from the refinement so they follow the URL, the back button and "Reset".
-  const pubYears = {
-    start: Number.isFinite(pubYearValues[0]) ? Number(pubYearValues[0]) : undefined,
-    end: Number.isFinite(pubYearValues[1]) ? Number(pubYearValues[1]) : undefined,
-  }
+  const pubYears = {start: pubYearValues.min, end: pubYearValues.max}
 
   const {
     items: currentRefinements,
@@ -387,7 +384,7 @@ const Form = ({searchIndex}: {searchIndex: string}) => {
                     items={yearOptions.filter(option => parseInt(option.value) <= (pubYears.end || 3000))}
                     value={!!pubYears.start ? pubYears.start.toString() : null}
                     onValueChange={value => {
-                      refindPubYear([value ? Number(value) : undefined, pubYears.end])
+                      refindPubYear({min: value ? Number(value) : undefined, max: pubYears.end})
                     }}
                     ariaLabelledby={`${id}-min-year`}
                     disabled={!canRefinePubYear}
@@ -406,7 +403,7 @@ const Form = ({searchIndex}: {searchIndex: string}) => {
                     items={yearOptions.filter(option => parseInt(option.value) >= (pubYears.start || 0))}
                     value={!!pubYears.end ? pubYears.end.toString() : null}
                     onValueChange={value => {
-                      refindPubYear([pubYears.start, value ? Number(value) : undefined])
+                      refindPubYear({min: pubYears.start, max: value ? Number(value) : undefined})
                     }}
                     ariaLabelledby={`${id}-max-year`}
                     disabled={!canRefinePubYear}
@@ -424,7 +421,7 @@ const Form = ({searchIndex}: {searchIndex: string}) => {
               onClick={() => {
                 clearRefinements()
                 refine("")
-                refindPubYear([-Infinity, Infinity])
+                refindPubYear({min: undefined, max: undefined})
                 if (inputRef.current) inputRef.current.value = ""
               }}
             >

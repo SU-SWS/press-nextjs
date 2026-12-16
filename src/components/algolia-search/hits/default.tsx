@@ -1,4 +1,4 @@
-import {Hit as HitType, AlgoliaHit as BaseAlgliaHit} from "instantsearch.js/es/types/results"
+import type {Hit as HitType, AlgoliaHit as BaseAlgliaHit} from "react-instantsearch"
 import {H3} from "@components/elements/headers"
 import Link from "@components/elements/link"
 import {Snippet} from "react-instantsearch"
