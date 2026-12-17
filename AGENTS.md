@@ -130,7 +130,6 @@ Optional environment variables:
 ```bash
 BUILD_PAGES=[Number of pages to build during `yarn build`]
 NEXT_PUBLIC_GTM=[Google tag manager code]
-NEXT_PUBLIC_DOMAIN=[Public domain for sitemap.xml urls]
 NEXT_PUBLIC_CART_DOMAIN=[Public domain for cart]
 NEXT_PUBLIC_CART_DISABLED=[Set to "true" to disable the "Add to cart" button]
 DRUPAL_REVALIDATE_SECRET=[On demand revalidation token]
