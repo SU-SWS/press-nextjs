@@ -15,5 +15,3 @@ jobs:
     secrets: inherit
     with:
       drupal_site: supress
-      # `.nvmrc` still says 20, which is past end of life.
-      node_version: '24'
